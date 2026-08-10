@@ -61,6 +61,22 @@ template $SolanumPreferencesWindow : Adw.PreferencesWindow {
       Adw.SwitchRow fullscreen_switch {
         title: _("Fullscreen During Breaks");
       }
+
+      Adw.SwitchRow prevent_initial_pause_switch {
+        title: _("Prevent Initial Pausing");
+        subtitle: _("Disable pausing at the start of a session.");
+      }
+
+      Adw.SpinRow initial_pause_delay_spin {
+        title: _("Initial Pause Delay (seconds)");
+        numeric: true;
+        sensitive: bind prevent_initial_pause_switch.active;
+        adjustment: Gtk.Adjustment {
+          lower: 1;
+          upper: 60;
+          step-increment: 1;
+        };
+      }
     }
   }
 }
