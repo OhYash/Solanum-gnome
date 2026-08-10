@@ -28,6 +28,7 @@
     <key name="auto-start-timer" type="b">
       <default>false</default>
       <summary>Whether the timer should start automatically when the application opens.</summary>
+    </key>
     <key name="prevent-initial-pause" type="b">
       <default>false</default>
       <summary>Whether pausing is disabled for the initial seconds of a session.</summary>
