@@ -44,6 +44,8 @@ mod imp {
         #[template_child]
         pub auto_start_break_switch: TemplateChild<libadwaita::SwitchRow>,
         #[template_child]
+        pub auto_start_timer_switch: TemplateChild<libadwaita::SwitchRow>,
+        #[template_child]
         pub prevent_initial_pause_switch: TemplateChild<libadwaita::SwitchRow>,
         #[template_child]
         pub initial_pause_delay_spin: TemplateChild<libadwaita::SpinRow>,
@@ -106,6 +108,9 @@ impl SolanumPreferencesWindow {
             .build();
         settings
             .bind("auto-start-break", &*imp.auto_start_break_switch, "active")
+            .build();
+        settings
+            .bind("auto-start-timer", &*imp.auto_start_timer_switch, "active")
             .build();
         settings
             .bind(
