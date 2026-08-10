@@ -65,6 +65,8 @@ mod imp {
         pub timer: Timer,
         pub player: gstreamer_play::Play,
         pub lap_type: Cell<LapType>,
+        pub lap_total_duration: Cell<u32>,
+        pub initial_pause_passed: Cell<bool>,
         pub break_overlays: RefCell<Vec<(gtk::Window, gtk::Label)>>,
 
         #[template_child]
@@ -91,6 +93,8 @@ mod imp {
                 timer: Timer::new(),
                 player: gstreamer_play::Play::new(None::<gstreamer_play::PlayVideoRenderer>),
                 lap_type: Default::default(),
+                lap_total_duration: Cell::new(0),
+                initial_pause_passed: Cell::new(false),
                 break_overlays: RefCell::new(Vec::new()),
                 lap_label: TemplateChild::default(),
                 timer_label: TemplateChild::default(),
@@ -214,6 +218,8 @@ impl SolanumWindow {
         let min = settings.uint("lap-length");
         imp.timer.set_duration(min);
         timer_label.set_label(&format!("{:>02}∶00", min));
+        imp.lap_total_duration.set(min * 60);
+        imp.initial_pause_passed.set(false);
 
         imp.timer.connect_countdown_update(clone!(
             #[weak(rename_to = win)]
@@ -266,6 +272,28 @@ impl SolanumWindow {
         let time_str = format!("{:>02}∶{:>02}", min, sec);
         label.set_label(&time_str);
 
+        if imp.timer.running() {
+            let app = self.application();
+            let settings = app.gsettings();
+            if settings.boolean("prevent-initial-pause") {
+                if !imp.initial_pause_passed.get() {
+                    let total_secs = imp.lap_total_duration.get();
+                    let rem_secs = min * 60 + sec;
+                    let elapsed_secs = total_secs.saturating_sub(rem_secs);
+                    let delay = settings.uint("initial-pause-delay");
+
+                    if elapsed_secs >= delay {
+                        imp.initial_pause_passed.set(true);
+                        self.action_set_enabled("win.toggle-timer", true);
+                    } else {
+                        self.action_set_enabled("win.toggle-timer", false);
+                    }
+                }
+            } else if !imp.initial_pause_passed.get() {
+                self.action_set_enabled("win.toggle-timer", true);
+            }
+        }
+
         for (_, overlay_label) in imp.break_overlays.borrow().iter() {
             overlay_label.set_label(&time_str);
         }
@@ -285,29 +313,32 @@ impl SolanumWindow {
         let lap_number = &imp.pomodoro_count;
         println!("Setting lap to {:?}", lap_type);
 
-        match lap_type {
+        let length = match lap_type {
             LapType::Pomodoro => {
-                let length = settings.get("lap-length");
+                let length = settings.uint("lap-length");
                 self.update_lap_label();
-                timer.set_duration(length);
-                self.set_timer_label_from_secs(length * 60);
+                length
             }
             LapType::Break => {
                 if lap_number.get() >= settings.uint("sessions-until-long-break") {
                     let length = settings.uint("long-break-length");
                     lap_number.set(1);
                     label.set_label(&i18n("Long Break"));
-                    timer.set_duration(length);
-                    self.set_timer_label_from_secs(length * 60);
+                    length
                 } else {
                     let length = settings.uint("short-break-length");
                     lap_number.set(lap_number.get() + 1);
                     label.set_label(&i18n("Short Break"));
-                    timer.set_duration(length);
-                    self.set_timer_label_from_secs(length * 60);
+                    length
                 }
             }
         };
+
+        timer.set_duration(length);
+        self.set_timer_label_from_secs(length * 60);
+        imp.lap_total_duration.set(length * 60);
+        imp.initial_pause_passed.set(false);
+        self.action_set_enabled("win.toggle-timer", true);
     }
 
     // Callback to run whenever the timer is toggled - by button or action
@@ -335,6 +366,15 @@ impl SolanumWindow {
             } else {
                 self.unfullscreen();
                 self.clear_break_overlays();
+            }
+
+            if settings.boolean("prevent-initial-pause") && !imp.initial_pause_passed.get() {
+                let delay = settings.uint("initial-pause-delay");
+                if delay > 0 {
+                    self.action_set_enabled("win.toggle-timer", false);
+                } else {
+                    imp.initial_pause_passed.set(true);
+                }
             }
         } else {
             imp.timer.stop();

@@ -55,6 +55,14 @@
         </ul>
       </description>
     </release>
+    <release version="7.1.0" date="2026-08-10">
+      <description>
+        <p>Solanum 7.1.0 brings the following changes:</p>
+        <ul>
+          <li>Added configuration to prevent user from early exit the session (Yash Yadav)</li>
+        </ul>
+      </description>
+    </release>
     <release version="7.0.0" date="2026-08-10">
       <description>
         <p>Solanum 7.0.0 brings the following changes:</p>
