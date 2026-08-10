@@ -25,5 +25,13 @@
       <default>false</default>
       <summary>Whether breaks should start automatically when a work session ends.</summary>
     </key>
+    <key name="prevent-initial-pause" type="b">
+      <default>false</default>
+      <summary>Whether pausing is disabled for the initial seconds of a session.</summary>
+    </key>
+    <key name="initial-pause-delay" type="u">
+      <default>15</default>
+      <summary>The number of seconds pausing is disabled at the start of a session.</summary>
+    </key>
   </schema>
 </schemalist>
