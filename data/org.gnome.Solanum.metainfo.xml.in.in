@@ -47,6 +47,14 @@
     <color type="primary" scheme_preference="dark">#771414</color>
   </branding>
   <releases>
+    <release version="7.2.0" date="2026-08-10">
+      <description>
+        <p>Solanum 7.2.0 brings the following changes:</p>
+        <ul>
+          <li>Added preference to auto-start timer on app launch</li>
+        </ul>
+      </description>
+    </release>
     <release version="7.0.0" date="2026-08-10">
       <description>
         <p>Solanum 7.0.0 brings the following changes:</p>
