@@ -166,10 +166,23 @@ mod imp {
         }
     }
 
-    // We don't need to override any vfuncs here, but since they're superclasses
-    // we need to declare the blank impls
     impl WidgetImpl for SolanumWindow {}
-    impl WindowImpl for SolanumWindow {}
+    impl WindowImpl for SolanumWindow {
+        fn close_request(&self) -> glib::Propagation {
+            let win = self.obj();
+            win.clear_break_overlays();
+
+            if let Some(app) = gtk::prelude::GtkWindowExt::application(&*win) {
+                for other_win in app.windows() {
+                    if &other_win != win.upcast_ref::<gtk::Window>() {
+                        other_win.close();
+                    }
+                }
+            }
+
+            self.parent_close_request()
+        }
+    }
     impl ApplicationWindowImpl for SolanumWindow {}
     impl AdwApplicationWindowImpl for SolanumWindow {}
 }
@@ -524,8 +537,8 @@ impl SolanumWindow {
 
     fn clear_break_overlays(&self) {
         let imp = self.imp();
-        let mut overlays = imp.break_overlays.borrow_mut();
-        for (window, _) in overlays.drain(..) {
+        let overlays: Vec<_> = imp.break_overlays.borrow_mut().drain(..).collect();
+        for (window, _) in overlays {
             window.close();
         }
     }
